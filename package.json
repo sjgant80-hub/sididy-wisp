@@ -1,0 +1,12 @@
+{
+  "name": "sididy-wisp",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "sididy-wisp.mjs",
+  "description": "si-didy as a wisp — the live fold-frontier migrating across a rig-array by golden succession: present at one edge, stored nowhere, persistence in the dodeca-store.",
+  "author": "sjgant80-hub <sjgant80@gmail.com>",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test"
+  }
+}
