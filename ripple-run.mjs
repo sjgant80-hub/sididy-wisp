@@ -4,8 +4,12 @@
 //
 // plan.json   { "owner": "...", "work": "<empty folder for clones>", "message": "<commit message>",
 //               "identity": { "name": "...", "email": "..." },
-//               "targets": [{ "name": "...", "test": "<the repo's own test command or ''>", "local": "<a local
-//                             working copy to fast-forward afterwards, or ''>" }] }
+//               "targets": [{ "name": "...", "test": "<the repo's own CI commands, with its arguments, or ''>",
+//                             "local": "<a local working copy to fast-forward afterwards, or ''>",
+//                             "skip": [paths never touched], "siblings": [repos its CI clones next to it],
+//                             "full": <true when a check reads git history> }] }
+// Build each target's gate FROM its CI workflow (siblings, arguments, history). A generated file is a source edit plus
+// the repo's own build, never a hand edit: the first run's eight holds were all one of these.
 // change.mjs  exports apply(dir) → { files: [changed paths], skipped: [...] }, present(text) → boolean, and
 //             MARK (the phrase the wisp's checker looks for in README.md after the push).
 //
@@ -49,8 +53,13 @@ const fold = async (name) => {
     if (!/ORDERS: GO/.test(pf.stdout || '')) return { applies, lit, why: 'preflight did not say GO: ' + ((pf.stdout || '') + (pf.stderr || '')).trim().split('\n').slice(-2).join(' | ').slice(0, 240) };
   }
   if (!existsSync(join(dir, '.git'))) {
-    const c = git(work, 'clone', '-q', '--depth', '1', `https://github.com/${plan.owner}/${name}.git`, name);
+    // the clone must hold exactly the bytes GitHub's runner sees: no line-end rewriting (byte-pinned files), and full
+    // history when a check reads it (t.full); the siblings its CI clones next to it come along (t.siblings)
+    const depth = t.full ? [] : ['--depth', '1'];
+    const c = git(work, '-c', 'core.autocrlf=false', 'clone', '-q', ...depth, `https://github.com/${plan.owner}/${name}.git`, name);
     if (c.status !== 0) return { applies, lit, why: 'clone failed: ' + (c.stderr || '').trim().slice(0, 200) };
+    git(dir, 'config', 'core.autocrlf', 'false');
+    for (const s of Array.isArray(t.siblings) ? t.siblings : []) if (!existsSync(join(work, s))) git(work, '-c', 'core.autocrlf=false', 'clone', '-q', '--depth', '1', `https://github.com/${plan.owner}/${s}.git`, s);
   }
   const { files, skipped } = change.apply(dir, t);
   // staged before the gate, so a gate that rebuilds a page and runs `git diff --exit-code` sees any drift
