@@ -11,4 +11,6 @@ Not edited here. Their own gates live in their own repos.
 
 ## The chain (unison.mjs)
 
+`ripple-stamp.mjs` makes every ripple leave one exact fold stamp in LIGHT, in the stamp file the night builder also writes.
+
 `unison.mjs` ties three organs by one exact round trip: konomigami-lib's fold algebra, geometric-computer's primorial fold codec, and a LIGHT vault (konomi-tongue/light, injected, pinned in CI). Konomi architecture and the fold algebra: Thomas Frumkin. `unison.claims.json` holds the claims sealed before the run (seal hashes by the cosmology law).

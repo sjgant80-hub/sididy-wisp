@@ -113,6 +113,17 @@ for (const name of r.order) {
   if (ledger) { mkdirSync(dirname(resolve(ledger)), { recursive: true }); appendFileSync(ledger, JSON.stringify({ at: new Date().toISOString(), ...rec }) + '\n'); }
 }
 const rep = r.report();
+// every ripple leaves one exact fold stamp in LIGHT, in the stamp file the night's builder also writes (plan.stamps, plan.lightStore = path to light-store.mjs;
+// the vault kernel is beside it). Never blocks the ripple: a stamp that cannot be made is one line.
+if (plan.stamps && plan.lightStore && !dry) {
+  try {
+    const { stampRipple } = await import('./ripple-stamp.mjs');
+    const store = await import(pathToFileURL(resolve(plan.lightStore)).href);
+    const light = await import(pathToFileURL(resolve(dirname(resolve(plan.lightStore)), 'vault.mjs')).href);
+    const st = stampRipple({ change: r.change, records: r.records, light, append: store.appendLines, file: resolve(plan.stamps) });
+    say(st.ok ? `fold stamp: ${st.n} fold(s), ${st.exact ? 'exact through LIGHT' : 'NOT EXACT through LIGHT'}` : 'fold stamp not made: ' + st.why);
+  } catch (e) { say('fold stamp skipped: ' + String(e && e.message || e).slice(0, 80)); }
+}
 if (memory) { mkdirSync(dirname(resolve(plan.rememberOut)), { recursive: true }); writeFileSync(plan.rememberOut, JSON.stringify(memory.toJSON())); say(`remembered ${memory.size} landing(s) in fall-remember → ${plan.rememberOut}`); }
 say(`done: ${rep.landed.length} landed · ${rep.held.length} held · one live edge at a time (max ${rep.maxActiveEdge}, resting ${rep.restingActive})`);
 if (rep.held.length) say('held:', rep.held.join(', '));

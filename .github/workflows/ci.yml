@@ -23,3 +23,7 @@ jobs:
         run: node /tmp/witness/witness.mjs mutate unison.mjs --cap 100000 --timeout 60000 --test node --test unison.test.mjs
         env:
           LIGHT_DIR: /tmp/konomi-tongue/light
+      - name: witness — the ripple's fold stamp
+        run: node /tmp/witness/witness.mjs mutate ripple-stamp.mjs --cap 100000 --timeout 60000 --test node --test ripple-stamp.test.mjs
+        env:
+          LIGHT_DIR: /tmp/konomi-tongue/light

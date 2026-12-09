@@ -8,6 +8,7 @@ import { RINGS, foldSubset } from './vendor/geometric-computer/fold.mjs';
 import { bloomVector, foldNumber, numberToSequence } from './vendor/konomigami-lib/index.mjs';
 import U, { stateOf, agree, bloomOf, encodeFolds, decodeFolds, carry } from './unison.mjs';
 
+const ID_OK = /^[A-Za-z0-9._:\/-]{1,200}$/;
 const dir = process.env.LIGHT_DIR || '../konomi-tongue/light';
 const LIGHT = await import(pathToFileURL(resolve(dir, 'vault.mjs')).href);   // no LIGHT, no pass: the import throws
 
@@ -118,4 +119,26 @@ test('fuzz: garbage into every export never throws', () => {
     const bytes = new Uint8Array(Math.floor(rnd() * 30)).map(() => Math.floor(rnd() * 256));
     assert.doesNotThrow(() => decodeFolds(bytes));
   }
+});
+
+test('foldsOfRipple: ripple records become folds with safe ids; records without an agreed bloom are left out', () => {
+  const recs = [{ repo: 'a', bloom: 6 }, { repo: 'b c', bloom: 510510 }, { repo: 'd', bloom: 4 }, { repo: 'e', bloom: 'x' }, null, 3, { repo: 'f', bloom: 1 }];
+  assert.deepEqual(U.foldsOfRipple('dsi credit', recs), [{ id: 'dsi-credit:a', bloom: 6 }, { id: 'dsi-credit:b-c', bloom: 510510 }, { id: 'dsi-credit:f', bloom: 1 }]);
+  assert.deepEqual(U.foldsOfRipple('x', null), []);
+  assert.deepEqual(U.foldsOfRipple('x', 'abc'), []);
+  assert.equal(U.foldsOfRipple('c'.repeat(300), [{ repo: 'a', bloom: 6 }])[0].id.length, 200);
+  assert.equal(U.foldsOfRipple('x', [{ repo: 'a', bloom: 6 }]).every((f) => ID_OK.test(f.id)), true);
+});
+
+test('stampLine: exact through the real LIGHT carries the folds; a lying LIGHT leaves exact false and no folds', () => {
+  const folds = [{ id: 'r:a', bloom: 6 }, { id: 'r:b', bloom: 30 }];
+  const l = U.stampLine(folds, LIGHT, { id: 'ripple:r', by: 'ripple' });
+  assert.equal(l.exact, true); assert.equal(l.n, 2); assert.equal(l.by, 'ripple'); assert.equal(l.id, 'ripple:r');
+  assert.deepEqual(l.folds, [['r:a', 6], ['r:b', 30]]);
+  assert.ok(l.light > 0 && l.plain > 0);
+  const liar = { pack: LIGHT.pack, unpack: (v, d) => { const u = LIGHT.unpack(v, d); u.entries[0].bytes = new TextEncoder().encode('r:a\t6'); return u; } };
+  const bad = U.stampLine(folds, liar, { by: 'ripple' });
+  assert.deepEqual([bad.exact, bad.light, bad.plain, bad.folds, bad.n, bad.by], [false, null, null, null, 2, 'ripple']);
+  assert.deepEqual(U.stampLine('x', LIGHT, null), { n: 0, exact: false, light: null, plain: null, folds: null });
+  assert.equal(U.stampLine([], LIGHT, 7).exact, true);
 });

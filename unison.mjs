@@ -79,4 +79,20 @@ export function carry(records, light) {
   return same ? { ok: true, records: back, lightBytes: v.bytes.length, plainBytes: bytes.length } : { ok: false, why: 'the records did not come back the same' };
 }
 
-export default { stateOf, agree, bloomOf, encodeFolds, decodeFolds, carry };
+/** foldsOfRipple(change, records) -> [{ id, bloom }] for a ripple's records ({ repo, bloom }): the id is
+ *  "<change>:<repo>" with anything an id cannot hold turned into '-'; records without an agreed bloom are left out */
+export function foldsOfRipple(change, records) {
+  const safe = (x) => String(x).replace(/[^A-Za-z0-9._:\/-]/g, '-');
+  return (Array.isArray(records) ? records : []).filter((r) => isObj(r) && agree(r.bloom))
+    .map((r) => ({ id: safe(safe(change) + ':' + r.repo).slice(0, 200), bloom: r.bloom }));
+}
+
+/** stampLine(folds, light, meta) -> the line to keep: meta, how many folds, whether they came back exact through
+ *  LIGHT, the byte sizes, and the folds themselves as [id, bloom] pairs (null when they did not come back exact) */
+export function stampLine(folds, light, meta) {
+  const c = carry(folds, light);
+  return { ...(isObj(meta) ? meta : {}), n: Array.isArray(folds) ? folds.length : 0, exact: c.ok, light: c.ok ? c.lightBytes : null,
+    plain: c.ok ? c.plainBytes : null, folds: c.ok ? c.records.map((r) => [r.id, r.bloom]) : null };
+}
+
+export default { stateOf, agree, bloomOf, encodeFolds, decodeFolds, carry, foldsOfRipple, stampLine };

@@ -29,5 +29,27 @@
   },
   "sealedAt": "2026-12-09T17:07:11.685Z",
   "sealHash": "33e69384dccd34b8f88d6a084d5690f5ef82c8b4036fd7571c9acaf3b0814102"
+ },
+ {
+  "id": "u4-ripple-noloss",
+  "text": "With every ripple also stamping its folds through LIGHT, ships per night over the next fourteen builder nights is no lower than over the fourteen builder nights before the chain was wired.",
+  "practice": "ripple-stamp.mjs in the ripple runner; the chain is a recorder and must not hurt the builder",
+  "measure": "ships@idea-build",
+  "bar": {
+   "dir": "higher",
+   "margin": 0,
+   "rel": false
+  },
+  "sealedAt": "2026-12-09T17:30:32.769Z",
+  "sealHash": "4205177466a49996b8f6a49389476a98de55c2cd7facad23d50118542d0d1681"
+ },
+ {
+  "id": "u5-ripple-exact",
+  "text": "Every ripple that runs leaves one fold stamp, and every such stamp reads back exact through LIGHT (exact stamps divided by stamps equals one).",
+  "practice": "ripple-stamp.mjs; judged from the stamps with by ripple",
+  "measure": "exact@ripple-stamp",
+  "bar": null,
+  "sealedAt": "2026-12-09T17:30:32.769Z",
+  "sealHash": "9a9c76a69a81173440a39bcac1a042e89459bd884a3b89629ab48b339e89c3e7"
  }
 ]
