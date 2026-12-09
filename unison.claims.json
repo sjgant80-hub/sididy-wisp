@@ -1,0 +1,33 @@
+[
+ {
+  "id": "u1-chain",
+  "text": "The chain konomigami algebra to the primorial fold codec to a LIGHT vault and back is exact: all 128 ring states agree across the three organs and every carried set of folds returns identical, and the mutation gate on the chain kernel is clean, re-run green on GitHub.",
+  "practice": "unison.mjs in sididy-wisp, CI",
+  "measure": "",
+  "bar": null,
+  "sealedAt": "2026-12-09T17:07:11.685Z",
+  "sealHash": "b0c5feb7d17e0c0b5c003f41e625960f059a53244d38087a69a58f04c6d485e9"
+ },
+ {
+  "id": "u2-night",
+  "text": "Every night the idea builder stamps its build as a seven-ring fold and carries every stamp through LIGHT; across the first seven nights with a build, every stamp reads back exact (exact stamps divided by stamps equals one).",
+  "practice": "unison-night.mjs called by idea-build.mjs; judged by unison-night.mjs --judge",
+  "measure": "exact@unison-stamp",
+  "bar": null,
+  "sealedAt": "2026-12-09T17:07:11.685Z",
+  "sealHash": "1ec7c234ff065fb4fab9643b07f3c99f0d9fe88bbb0168aab211642b151c7b8c"
+ },
+ {
+  "id": "u3-noloss",
+  "text": "Wiring the chain into the night costs no ships: over the fourteen nights after the first stamp, the share of idea-builder nights that ship is not lower than over the fourteen builder nights before it.",
+  "practice": "the chain is a recorder; it must not hurt the builder",
+  "measure": "ships@idea-build",
+  "bar": {
+   "dir": "higher",
+   "margin": 0,
+   "rel": false
+  },
+  "sealedAt": "2026-12-09T17:07:11.685Z",
+  "sealHash": "33e69384dccd34b8f88d6a084d5690f5ef82c8b4036fd7571c9acaf3b0814102"
+ }
+]
